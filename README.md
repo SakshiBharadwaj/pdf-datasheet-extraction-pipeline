@@ -10,7 +10,7 @@ A deterministic Python pipeline that processes the 20 supplied NVIDIA/partner da
 - `requirements.txt` — Python dependencies.
 - `demo_pack/` — prospect-demo guidance and Loom talking points.
 
-The 20 source PDFs are included in the repository root for this assignment. The pipeline itself accepts a ZIP containing PDFs; it does not require the source PDFs to be stored in a particular directory.
+The 20 source PDFs are included in the repository root for this assignment. The pipeline accepts ZIP members in nested folders and does not require a particular internal directory structure.
 
 ## Quick start
 
@@ -51,8 +51,8 @@ flowchart TD
 
 The workbook contains five sheets:
 
-1. **Product Index** — one row per source PDF/product, including first-page title and summary verbatim, source filename, page provenance and PDF page count.
-2. **Specifications** — long-form specification records. Each row retains the product name, source category, original attribute label, verbatim value, source datasheet, page, table number and row number.
+1. **Product Index** — one row per source PDF/product, including first-page title and summary text (whitespace-normalized), source filename, page provenance and PDF page count.
+2. **Specifications** — long-form specification records. Each row retains the product name, source category, original attribute label, source value (whitespace-normalized), source datasheet, page, table number and row number.
 3. **Run Summary** — counts for PDFs, products, specification records, QA issues and records with source/page provenance.
 4. **Review Flags** — human-review prompts for lifecycle status, AI-performance comparability and summary/table interpretation.
 5. **Extraction QA** — structural extraction warnings and errors. An empty sheet means the configured structural checks did not detect a problem; it does not certify semantic correctness.
@@ -66,8 +66,8 @@ The inputs describe different product types: modules, developer kits, board kits
 - Uses `pdfplumber` for machine-readable PDF text and table extraction.
 - Recognizes the supplied three-column table convention: `Spec type`, `Attribute`, `Value`.
 - Does not use OCR, an LLM, an AI model, external APIs or network calls.
-- Normalizes whitespace while preserving source category, attribute and value text.
-- Records source filename, page, table number and row number for each specification.
+- Normalizes whitespace while preserving source wording, labels, numbers and units. Fields labelled “verbatim” preserve lexical content, not original line breaks, spacing or visual formatting.
+- Extracts rows only from tables whose first three cells match the expected `Spec type`, `Attribute`, `Value` header. Unrecognized tables are excluded and written to Extraction QA for review.\n- Records source filename, page, table number and row number for each specification.\n- Rejects duplicate PDF basenames in the ZIP before extraction, preventing nested-folder entries from silently overwriting one another.\n- Reports unreadable/empty PDFs as QA errors and continues processing remaining PDFs; a damaged ZIP archive itself fails the run.
 - May fail or misalign fields for scanned PDFs, rotated pages, multi-column or merged-cell tables, unexpected headers/column order, screenshots of tables, diagrams, footnotes or prose-only specifications.
 - Does not interpret images or infer missing specs. An absent attribute means it was not listed in the extracted table; it does not mean zero or unsupported.
 - Numeric values remain verbatim strings. Meaningful comparison requires attribute-specific parsing, unit conversion and validation.
@@ -91,7 +91,7 @@ A separate downstream assistant could propose canonical attribute mappings acros
 pytest -q
 ```
 
-The tests check the workbook sheet contract, 20-product/466-record counts, source/page provenance, known ambiguous performance values, lifecycle flags and a fresh ZIP-to-workbook integration run. The integration test skips only when source PDFs are not present locally.
+The tests check the workbook sheet contract, 20-product/466-record counts, source/page provenance, known ambiguous performance values, lifecycle flags, strict table-header handling, incomplete rows, corrupt/empty PDFs, duplicate ZIP basenames and a fresh ZIP-to-workbook integration run. The integration test skips only when source PDFs are not present locally.
 
 ## Production improvements
 
