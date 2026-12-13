@@ -13,6 +13,7 @@ from typing import Any
 
 import pandas as pd
 import pdfplumber
+from openpyxl.utils import get_column_letter
 
 EXPECTED_HEADER = ["Spec type", "Attribute", "Value"]
 
@@ -171,7 +172,7 @@ def build_catalog(input_zip: Path, output_xlsx: Path) -> dict:
             ws.auto_filter.ref = ws.dimensions
             for col in ws.columns:
                 max_len = max((len(str(c.value)) if c.value is not None else 0) for c in col)
-                ws.column_dimensions[col[0].column].width = min(max(max_len + 2, 12), 52)
+                ws.column_dimensions[get_column_letter(col[0].column)].width = min(max(max_len + 2, 12), 52)
     return {"pdfs":len(products), "products":len(products), "specifications":len(specs), "qa_issues":len(qa),
             "output":str(output_xlsx)}
 
