@@ -26,7 +26,7 @@ These are recording scripts, not claims that a production agent has been deploye
 "Tests cover the workbook contract, provenance, known edge cases, the full ZIP-to-workbook rebuild, unexpected table headers, incomplete rows, corrupt or empty PDFs, duplicate filenames, whitespace normalization and TOPS parsing. GitHub Actions packages the 20 PDFs, rebuilds the workbook and runs the tests on every push."
 
 Show the latest successful Actions run:
-https://github.com/SakshiBharadwaj/pdf-datasheet-extraction-pipeline/actions/runs/49114482904
+https://github.com/SakshiBharadwaj/pdf-datasheet-extraction-pipeline/actions/runs/49114797657
 
 ### 4:15–5:00 — Limitations and next steps
 "This is a deterministic extractor for the supplied layout, not a universal PDF understanding system. Scanned documents, rotated pages, merged cells, new table headers, diagrams and prose-only specifications may require OCR or layout-specific extraction. Production improvements would add document classification, OCR fallback, canonical attribute mapping, unit-aware validation, source snippets or bounding boxes, versioning and a human-review workflow. An LLM could propose mappings or summarize evidence downstream, but should not silently overwrite engineering values."
