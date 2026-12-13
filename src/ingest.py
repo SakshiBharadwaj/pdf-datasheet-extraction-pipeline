@@ -14,11 +14,15 @@ from openpyxl.utils import get_column_letter
 
 EXPECTED_HEADER = ["Spec type", "Attribute", "Value"]
 QA_COLUMNS = ["Severity", "Product", "Source Datasheet", "Page", "Issue", "Detail"]
+SUMMARY_TOPS_RE = re.compile(
+    r"(?<![A-Za-z0-9])[0-9][0-9,]*(?:\.[0-9]+)?(?:\s+(?:INT8|FP4|FP8))?\s+TOPS\b",
+    re.I,
+)
 
 
 def clean(value: Any) -> str:
     """Normalize whitespace while preserving source wording, numbers, and units."""
-    return re.sub(r"\\s+", " ", str(value)).strip() if value is not None else ""
+    return re.sub(r"\s+", " ", str(value)).strip() if value is not None else ""
 
 
 def qa_row(severity, product, source, page, issue, detail):
@@ -39,7 +43,7 @@ def parse_pdf(pdf_path: Path) -> tuple[dict, list[dict], list[dict]]:
             product_name = lines[0] if lines else pdf_path.stem
             summary_lines = []
             for line in lines[1:]:
-                if re.search(r"\\bSpecifications\\b", line, re.I):
+                if re.search(r"\bSpecifications\b", line, re.I):
                     break
                 summary_lines.append(line)
             summary = clean(" ".join(summary_lines))
@@ -168,8 +172,7 @@ def build_catalog(input_zip: Path, output_xlsx: Path) -> dict:
     for product in products:
         rows = [r for r in specs if r["Product Name"] == product["Product Name"]]
         perf = [r for r in rows if "max ai performance" in r["Attribute (source)"].casefold()]
-        tops = re.findall(r"[0-9][0-9,]*(?:\\.[0-9]+)?\\s*TOPS",
-                          product.get("Summary (verbatim)", ""), flags=re.I)
+        tops = SUMMARY_TOPS_RE.findall(product.get("Summary (verbatim)", ""))
         qualified = any("super mode" in r["Attribute (source)"].casefold() for r in perf)
         unqualified = any("super mode" not in r["Attribute (source)"].casefold() for r in perf)
         if tops and qualified and unqualified:

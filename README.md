@@ -67,7 +67,10 @@ The inputs describe different product types: modules, developer kits, board kits
 - Recognizes the supplied three-column table convention: `Spec type`, `Attribute`, `Value`.
 - Does not use OCR, an LLM, an AI model, external APIs or network calls.
 - Normalizes whitespace while preserving source wording, labels, numbers and units. Fields labelled “verbatim” preserve lexical content, not original line breaks, spacing or visual formatting.
-- Extracts rows only from tables whose first three cells match the expected `Spec type`, `Attribute`, `Value` header. Unrecognized tables are excluded and written to Extraction QA for review.\n- Records source filename, page, table number and row number for each specification.\n- Rejects duplicate PDF basenames in the ZIP before extraction, preventing nested-folder entries from silently overwriting one another.\n- Reports unreadable/empty PDFs as QA errors and continues processing remaining PDFs; a damaged ZIP archive itself fails the run.
+- Extracts rows only from tables whose first three cells match the expected `Spec type`, `Attribute`, `Value` header. Unrecognized tables are excluded and written to Extraction QA for review.
+- Records source filename, page, table number and row number for each specification.
+- Rejects duplicate PDF basenames in the ZIP before extraction, preventing nested-folder entries from silently overwriting one another.
+- Reports unreadable/empty PDFs as QA errors and continues processing remaining PDFs; a damaged ZIP archive itself fails the run.
 - May fail or misalign fields for scanned PDFs, rotated pages, multi-column or merged-cell tables, unexpected headers/column order, screenshots of tables, diagrams, footnotes or prose-only specifications.
 - Does not interpret images or infer missing specs. An absent attribute means it was not listed in the extracted table; it does not mean zero or unsupported.
 - Numeric values remain verbatim strings. Meaningful comparison requires attribute-specific parsing, unit conversion and validation.

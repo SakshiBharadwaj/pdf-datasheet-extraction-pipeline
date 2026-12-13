@@ -7,7 +7,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.ingest import build_catalog, parse_pdf
+from src.ingest import SUMMARY_TOPS_RE, build_catalog, clean, parse_pdf
 
 WORKBOOK = ROOT / "output" / "nvidia_product_catalog.xlsx"
 
@@ -60,7 +60,7 @@ def test_pipeline_rebuilds_catalog_from_available_source_pdfs(tmp_path):
 def test_unrecognized_table_is_not_misclassified_as_specifications(tmp_path, monkeypatch):
     class Page:
         def extract_text(self):
-            return "Example Product\\nA short description"
+            return "Example Product\nA short description"
         def extract_tables(self):
             return [[["Feature", "Description", "Notes"], ["Ethernet", "4 ports", "RJ45"]]]
     class Pdf:
@@ -76,7 +76,7 @@ def test_unrecognized_table_is_not_misclassified_as_specifications(tmp_path, mon
 
 def test_incomplete_rows_are_flagged_not_added(tmp_path, monkeypatch):
     class Page:
-        def extract_text(self): return "Example Product\\nDescription"
+        def extract_text(self): return "Example Product\nDescription"
         def extract_tables(self):
             return [[["Spec type", "Attribute", "Value"], ["Memory", "Capacity", "16 GB"],
                      ["Storage", "Capacity", ""]]]
@@ -112,3 +112,12 @@ def test_duplicate_pdf_basenames_fail_before_extraction(tmp_path):
         archive.writestr("vendor_b/PRODUCT.PDF", b"two")
     with pytest.raises(ValueError, match="Duplicate PDF basenames"):
         build_catalog(archive_path, tmp_path / "catalog.xlsx")
+
+
+def test_clean_collapses_whitespace_without_changing_source_words():
+    assert clean("A  \n B\t C") == "A B C"
+
+
+def test_summary_tops_regex_does_not_capture_int8_precision_suffix():
+    summary = "up to 200 INT8 TOPS (sparse), 8-core Cortex-A78AE"
+    assert SUMMARY_TOPS_RE.findall(summary) == ["200 INT8 TOPS"]
