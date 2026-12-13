@@ -94,7 +94,7 @@ A separate downstream assistant could propose canonical attribute mappings acros
 pytest -q
 ```
 
-The tests check the workbook sheet contract, 20-product/466-record counts, source/page provenance, known ambiguous performance values, lifecycle flags, strict table-header handling, incomplete rows, corrupt/empty PDFs, duplicate ZIP basenames and a fresh ZIP-to-workbook integration run. The integration test skips only when source PDFs are not present locally.
+The tests check the workbook sheet contract, 20-product/466-record counts, source/page provenance, all 466 source PDF table locations, known ambiguous performance values, lifecycle flags, strict table-header handling, incomplete rows, corrupt/empty PDFs, duplicate ZIP basenames, whitespace normalization, TOPS parsing and a fresh ZIP-to-workbook integration run. The integration test skips only when source PDFs are not present locally.
 
 ## Production improvements
 
