@@ -3,6 +3,7 @@ import sys
 import zipfile
 
 import pandas as pd
+import pdfplumber
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,3 +122,38 @@ def test_clean_collapses_whitespace_without_changing_source_words():
 def test_summary_tops_regex_does_not_capture_int8_precision_suffix():
     summary = "up to 200 INT8 TOPS (sparse), 8-core Cortex-A78AE"
     assert SUMMARY_TOPS_RE.findall(summary) == ["200 INT8 TOPS"]
+
+
+def test_every_catalog_row_matches_its_source_pdf_table_location():
+    pdfs = {path.name: path for path in ROOT.glob("*.pdf")}
+    if not pdfs:
+        pytest.skip("Source PDFs are not included; cannot run source-row audit")
+
+    specs = pd.read_excel(WORKBOOK, sheet_name="Specifications")
+    table_cache = {}
+    for source_name in specs["Source Datasheet"].unique():
+        assert source_name in pdfs, f"Missing source PDF: {source_name}"
+        with pdfplumber.open(pdfs[source_name]) as pdf:
+            table_cache[source_name] = [page.extract_tables() or [] for page in pdf.pages]
+
+    for record in specs.to_dict("records"):
+        source = record["Source Datasheet"]
+        page_index = int(record["Source Page"]) - 1
+        table_index = int(record["Table Number"]) - 1
+        row_index = int(record["Row Number"]) - 1
+        pages = table_cache[source]
+        assert 0 <= page_index < len(pages), record
+        assert 0 <= table_index < len(pages[page_index]), record
+        table = pages[page_index][table_index]
+        assert 0 <= row_index < len(table), record
+        cells = [clean(value) for value in table[row_index]]
+        expected = [
+            clean(record["Spec Category (source)"]),
+            clean(record["Attribute (source)"]),
+            clean(record["Value (verbatim)"]),
+        ]
+        assert cells[:3] == expected, (
+            f"Source mismatch at {source}, page {page_index + 1}, "
+            f"table {table_index + 1}, row {row_index + 1}: "
+            f"{cells[:3]!r} != {expected!r}"
+        )
